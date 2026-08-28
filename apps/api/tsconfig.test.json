@@ -1,0 +1,13 @@
+/*
+ * Tests are typechecked separately from the build so a test file can never leak into
+ * dist/, but they are still typechecked — `pnpm typecheck` runs both. A test that only
+ * compiles under Vitest's transform is a test that can rot silently.
+ */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["test/**/*.ts", "src/**/*.ts"]
+}

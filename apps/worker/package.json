@@ -1,0 +1,23 @@
+{
+  "name": "@repo/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Background worker: consumes the execution queue and runs workflows.",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@repo/api": "workspace:^",
+    "@repo/shared": "workspace:*",
+    "isolated-vm": "^5.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.13",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

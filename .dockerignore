@@ -1,0 +1,24 @@
+# Anything copied into an image should come from source, not from a developer's machine.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/test-results
+**/playwright-report
+
+# Never bake secrets into a layer.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.local.example
+
+.git
+.gitignore
+**/*.log
+**/.DS_Store
+**/tsconfig.tsbuildinfo
+**/.vscode
+**/.idea
+README.md
+docs

@@ -1,0 +1,142 @@
+// Phase 1 persistence model.
+//
+// The graph is stored as JSON (`nodes`, `edges`) because the workflow definition
+// is edited and versioned as one document. Normalizing nodes into tables buys
+// nothing until per-node querying is needed, and it would make optimistic
+// canvas saves far more expensive.
+//
+// Later phases add: Credential, User/Organization, Webhook, Schedule — all
+// additive, none of them change these two models.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Phase 4: authentication + multi-tenancy.
+///
+/// Everything a user creates belongs to an Organization, and access is granted through a
+/// Membership with a role. Scoping lives on the *owning* rows (Workflow, Credential,
+/// Execution) rather than being inferred through joins, so every query can filter by
+/// organizationId directly and a missed filter is a compile-time-visible omission.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  /// scrypt: "scrypt$N$r$p$salt$hash", all base64. Never logged, never returned.
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  workflows   Workflow[]
+  credentials Credential[]
+  executions  Execution[]
+
+  @@map("organizations")
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  /// OrgRole from @repo/shared: owner | editor | viewer.
+  role           String
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@map("memberships")
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  ERROR
+}
+
+model Workflow {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name      String
+  /// WorkflowNode[] — validated with @repo/shared workflowNodeSchema on write.
+  nodes     Json     @default("[]")
+  /// WorkflowEdge[] — validated with @repo/shared workflowEdgeSchema on write.
+  edges     Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  executions Execution[]
+
+  @@index([organizationId, updatedAt])
+  @@map("workflows")
+}
+
+/// Encrypted third-party credentials (Phase 3).
+///
+/// `encryptedData` holds an AES-256-GCM envelope; the plaintext never touches this
+/// table, the API responses, or the logs. Node configs reference a credential by id
+/// only — there is deliberately no relation to Workflow, because one credential is
+/// reused across workflows and nodes.
+model Credential {
+  id            String       @id
+  organizationId String
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name          String
+  /// CredentialType from @repo/shared (googleOAuth2 | httpHeaderAuth).
+  type          String
+  /// "v1.<iv>.<authTag>.<ciphertext>", all base64url. AAD binds it to id + type.
+  encryptedData String
+  /// Non-secret hint for the UI (connected Google address, or the header name).
+  accountLabel  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([organizationId, type])
+  @@map("credentials")
+}
+
+model Execution {
+  id         String          @id @default(cuid())
+  organizationId String
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflowId String
+  workflow   Workflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  status     ExecutionStatus @default(PENDING)
+  /// Record<nodeId, NodeExecutionRecord> — never contains credential values.
+  nodeResults Json           @default("{}")
+  error      String?
+  /// When the run was accepted by the API and enqueued.
+  queuedAt   DateTime        @default(now())
+  /// When a worker picked the job up. Null while the execution is still queued,
+  /// which is what makes queue latency measurable (queuedAt -> startedAt).
+  startedAt  DateTime?
+  finishedAt DateTime?
+  /// Queue-level delivery attempts. Node-level retries live in nodeResults.
+  attempts   Int             @default(0)
+
+  @@index([workflowId, queuedAt])
+  @@index([organizationId, queuedAt])
+  @@index([status])
+  @@map("executions")
+}

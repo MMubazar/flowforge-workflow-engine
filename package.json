@@ -1,0 +1,45 @@
+{
+  "name": "flowforge",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Node-based workflow automation platform (monorepo root)",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "shared:build": "pnpm --filter @repo/shared build",
+    "dev": "pnpm shared:build && pnpm api:build && pnpm -r --parallel run dev",
+    "dev:web": "pnpm shared:build && pnpm --filter @repo/web dev",
+    "dev:api": "pnpm shared:build && pnpm --filter @repo/api dev",
+    "dev:worker": "pnpm shared:build && pnpm api:build && pnpm --filter @repo/worker dev",
+    "build": "pnpm shared:build && pnpm --filter @repo/api build && pnpm --filter @repo/worker build && pnpm --filter @repo/web build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "db:generate": "pnpm --filter @repo/api db:generate",
+    "db:migrate": "pnpm --filter @repo/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @repo/api db:migrate:deploy",
+    "db:seed": "pnpm --filter @repo/api db:seed",
+    "db:studio": "pnpm --filter @repo/api db:studio",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "api:build": "pnpm --filter @repo/api build",
+    "test": "pnpm shared:build && vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run --project shared --project api --exclude \"**/integration/**\"",
+    "test:integration": "vitest run --project api test/integration",
+    "test:e2e": "pnpm --filter @repo/web test:e2e",
+    "test:all": "pnpm test && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "eslint": "^9.13.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.11.0",
+    "vitest": "^2.1.8"
+  }
+}

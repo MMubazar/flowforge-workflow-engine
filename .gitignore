@@ -1,0 +1,26 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+.env
+.env.local
+.env.*.local
+# Production secrets for docker-compose.prod.yml. The .example stays tracked.
+.env.prod
+!.env.example
+!.env.prod.example
+
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Phase 5: test artefacts
+test-results/
+playwright-report/
+blob-report/
+.playwright/

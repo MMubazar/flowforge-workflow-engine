@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. The product ships dark-first (the canvas reads better on a dark
+ * ground), with a complete light palette so the theme can be toggled later without
+ * touching component code.
+ */
+@layer base {
+  :root {
+    --background: 220 18% 97%;
+    --foreground: 222 25% 12%;
+    --surface: 0 0% 100%;
+    --surface-raised: 0 0% 100%;
+    --surface-sunken: 220 16% 94%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 25% 12%;
+    --primary: 250 84% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 222 25% 18%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 9% 44%;
+    --accent: 250 84% 96%;
+    --accent-foreground: 250 60% 34%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 62% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 46%;
+    --warning-foreground: 0 0% 100%;
+    --border: 220 14% 88%;
+    --input: 220 14% 88%;
+    --ring: 250 84% 58%;
+    --radius: 0.65rem;
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  }
+
+  .dark {
+    --background: 226 24% 8%;
+    --foreground: 220 20% 96%;
+    --surface: 226 22% 11%;
+    --surface-raised: 226 20% 14%;
+    --surface-sunken: 226 26% 6%;
+    --card: 226 22% 11%;
+    --card-foreground: 220 20% 96%;
+    --popover: 226 22% 13%;
+    --popover-foreground: 220 20% 96%;
+    --primary: 253 92% 68%;
+    --primary-foreground: 226 30% 8%;
+    --secondary: 226 18% 18%;
+    --secondary-foreground: 220 20% 92%;
+    --muted: 226 18% 16%;
+    --muted-foreground: 220 12% 62%;
+    --accent: 253 40% 22%;
+    --accent-foreground: 253 90% 88%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 58% 46%;
+    --success-foreground: 226 30% 8%;
+    --warning: 38 92% 58%;
+    --warning-foreground: 226 30% 8%;
+    --border: 226 16% 20%;
+    --input: 226 16% 22%;
+    --ring: 253 92% 68%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Focus ring: visible for keyboard users, quiet for pointer users. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+/* --- React Flow theming ---------------------------------------------------- */
+@layer components {
+  .react-flow {
+    --xy-background-color: hsl(var(--surface-sunken));
+    --xy-edge-stroke: hsl(var(--border));
+    --xy-edge-stroke-selected: hsl(var(--primary));
+  }
+
+  .react-flow__edge-path {
+    stroke-width: 2;
+  }
+
+  .react-flow__handle {
+    @apply h-3 w-3 border-2 border-background bg-muted-foreground transition-colors;
+  }
+
+  .react-flow__handle:hover,
+  .react-flow__handle-connecting {
+    @apply bg-primary;
+  }
+
+  .react-flow__attribution {
+    display: none;
+  }
+
+  .react-flow__controls-button {
+    @apply border-border bg-surface-raised text-foreground hover:bg-secondary;
+    border-bottom-width: 1px;
+  }
+
+  .react-flow__controls-button svg {
+    fill: currentColor;
+  }
+
+  .react-flow__minimap {
+    @apply overflow-hidden rounded-lg border border-border bg-surface;
+  }
+
+  .react-flow__node {
+    /* Custom nodes bring their own chrome. */
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    width: auto;
+  }
+}
