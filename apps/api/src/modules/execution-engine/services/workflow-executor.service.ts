@@ -117,7 +117,7 @@ export class WorkflowExecutorService {
         code: 'WORKFLOW_VALIDATION_FAILED',
       };
 
-      
+
       const failed = await this.executions.finish(executionId, {
         status: EXECUTION_STATUS.ERROR,
         nodeResults: {},
@@ -178,6 +178,8 @@ export class WorkflowExecutorService {
         });
         continue;
       }
+
+      
 
       const startedAt = new Date();
       this.emit({

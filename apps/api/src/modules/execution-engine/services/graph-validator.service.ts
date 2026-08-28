@@ -9,7 +9,7 @@ import type { GraphValidationOutcome, ValidatedGraph } from '../interfaces/graph
 import { NodeRegistryService } from './node-registry.service';
 
 /**
- * Nest wrapper around the shared graph validator.
+ * Nest wrapper around the shared graph validatorl.
  *
  * The rules moved into @repo/shared in Phase 4 so the editor can show the same problems
  * inline that the server would reject on Run. What only the server knows is whether an

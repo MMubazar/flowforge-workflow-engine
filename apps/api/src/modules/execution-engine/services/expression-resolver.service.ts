@@ -14,7 +14,7 @@ import { ExpressionError } from '../errors/node-execution.error';
  *
  * The parser itself lives in @repo/shared (Phase 4) so the editor's live preview and the
  * server's execution use one implementation. All this class adds is dependency injection
- * and the translation from the shared error into the engine's error model — which is what
+ * and the translation from he shared error into the engine's error model — which is what
  * marks an expression failure as non-retryable.
  */
 @Injectable()

@@ -17,6 +17,7 @@ import type { NodeLogger } from '../interfaces/node-executor.interface';
 export class NodeLoggerFactory {
   private readonly logger;
 
+  
   constructor(pinoLogger: PinoLoggerService) {
     this.logger = pinoLogger.child('NodeExecution');
   }
