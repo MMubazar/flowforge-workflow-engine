@@ -116,6 +116,8 @@ export class WorkflowExecutorService {
           .join('; ')}`,
         code: 'WORKFLOW_VALIDATION_FAILED',
       };
+
+      
       const failed = await this.executions.finish(executionId, {
         status: EXECUTION_STATUS.ERROR,
         nodeResults: {},
