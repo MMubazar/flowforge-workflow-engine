@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/features/editor/config/field';
 import { clearSessionToken } from '@/lib/api-client';
@@ -55,54 +54,51 @@ function SignInForm() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>Welcome back.</CardDescription>
-      </CardHeader>
+    <div>
+      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight">Welcome back</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Sign in to your workspace.</p>
 
-      <CardContent>
-        <form onSubmit={(event) => void submit(event)} className="space-y-4">
-          <Field label="Email" htmlFor="email">
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </Field>
+      <form onSubmit={(event) => void submit(event)} className="mt-8 space-y-4">
+        <Field label="Email" htmlFor="email">
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </Field>
 
-          <Field label="Password" htmlFor="password">
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </Field>
+        <Field label="Password" htmlFor="password">
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </Field>
 
-          {error && (
-            <p className="flex items-center gap-1.5 text-xs text-destructive">
-              <AlertCircle className="h-3.5 w-3.5" /> {error}
-            </p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <LogIn />} Sign in
-          </Button>
-
-          <p className="text-center text-xs text-muted-foreground">
-            No account?{' '}
-            <Link href="/sign-up" className="text-primary underline-offset-2 hover:underline">
-              Create one
-            </Link>
+        {error && (
+          <p className="flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {error}
           </p>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <LogIn />} Sign in
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        No account?{' '}
+        <Link href="/sign-up" className="text-primary underline-offset-2 hover:underline">
+          Create one
+        </Link>
+      </p>
+    </div>
   );
 }

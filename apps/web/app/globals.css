@@ -151,3 +151,123 @@
     width: auto;
   }
 }
+
+/* --- Auth brand panel ------------------------------------------------------ */
+@layer components {
+  /* The editor's dot ground, reused so the sign-in page previews the canvas. */
+  .ff-auth-grid {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .ff-auth-glow {
+    background:
+      radial-gradient(58% 44% at 20% 16%, hsl(var(--primary) / 0.2), transparent 72%),
+      radial-gradient(46% 40% at 88% 86%, hsl(var(--primary) / 0.13), transparent 72%);
+  }
+
+  /*
+   * One 8s cycle drives the whole diagram. Every element shares the duration and
+   * differs only by `--ff-delay`, set per node in flow-preview.tsx, so the wave stays
+   * in step without a timer or any client JavaScript.
+   *
+   * During the delay no animation is applied, so each element's resting classes must
+   * match the 0% frame — otherwise the first cycle starts with a jump.
+   */
+  .ff-flow-node {
+    animation: ff-node-wake 8s ease-in-out infinite;
+    animation-delay: var(--ff-delay, 0s);
+  }
+
+  .ff-flow-chip {
+    animation: ff-chip-wake 8s ease-in-out infinite;
+    animation-delay: var(--ff-delay, 0s);
+  }
+
+  .ff-flow-edge {
+    opacity: 0;
+    animation: ff-edge-pulse 8s linear infinite;
+    animation-delay: var(--ff-delay, 0s);
+  }
+
+  @keyframes ff-node-wake {
+    0%,
+    4% {
+      border-color: hsl(var(--border));
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.16),
+        0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    }
+    12%,
+    26% {
+      border-color: hsl(var(--primary) / 0.75);
+      box-shadow:
+        0 0 0 1px hsl(var(--primary) / 0.3),
+        0 10px 30px -14px hsl(var(--primary) / 0.9);
+    }
+    40%,
+    100% {
+      border-color: hsl(var(--border));
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.16),
+        0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  @keyframes ff-chip-wake {
+    0%,
+    4% {
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--muted-foreground));
+    }
+    12%,
+    26% {
+      background-color: hsl(var(--primary) / 0.18);
+      color: hsl(var(--primary));
+    }
+    40%,
+    100% {
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--muted-foreground));
+    }
+  }
+
+  /*
+   * The paths carry `pathLength="100"`, so the dash pattern is in percent of the curve
+   * regardless of its real length: a 12-unit dash travels from just before the start
+   * (offset 12) to just past the end (offset -100).
+   */
+  @keyframes ff-edge-pulse {
+    0% {
+      stroke-dashoffset: 12;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
+    }
+    13% {
+      stroke-dashoffset: -100;
+      opacity: 1;
+    }
+    14%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  /* The diagram is decoration; without motion it should simply be a diagram. */
+  @media (prefers-reduced-motion: reduce) {
+    .ff-flow-node,
+    .ff-flow-chip,
+    .ff-flow-edge {
+      animation: none;
+    }
+
+    .ff-flow-edge {
+      opacity: 0.55;
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+    }
+  }
+}

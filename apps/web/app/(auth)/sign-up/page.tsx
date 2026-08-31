@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/features/editor/config/field';
 import { api, clearSessionToken, type ApiError } from '@/lib/api-client';
@@ -70,77 +69,79 @@ export default function SignUpPage() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Create your workspace</CardTitle>
-        <CardDescription>You will be its owner.</CardDescription>
-      </CardHeader>
+    <div>
+      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight">
+        Create your workspace
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        You will be its owner, and can invite the rest of your team later.
+      </p>
 
-      <CardContent>
-        <form onSubmit={(event) => void submit(event)} className="space-y-4">
-          <Field label="Your name" htmlFor="name">
-            <Input
-              id="name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
-          </Field>
+      <form onSubmit={(event) => void submit(event)} className="mt-8 space-y-4">
+        <Field label="Your name" htmlFor="name">
+          <Input
+            id="name"
+            autoComplete="name"
+            placeholder="Ada Lovelace"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
+        </Field>
 
-          <Field label="Email" htmlFor="email">
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </Field>
+        <Field label="Email" htmlFor="email">
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </Field>
 
-          <Field label="Password" htmlFor="password" hint="At least 12 characters.">
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </Field>
+        <Field label="Password" htmlFor="password" hint="At least 12 characters.">
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </Field>
 
-          <Field
-            label="Workspace name"
-            htmlFor="organizationName"
-            hint="Optional — defaults to your name."
-          >
-            <Input
-              id="organizationName"
-              value={organizationName}
-              onChange={(event) => setOrganizationName(event.target.value)}
-              placeholder="Acme Automations"
-            />
-          </Field>
+        <Field
+          label="Workspace name"
+          htmlFor="organizationName"
+          hint="Optional — defaults to your name."
+        >
+          <Input
+            id="organizationName"
+            value={organizationName}
+            onChange={(event) => setOrganizationName(event.target.value)}
+            placeholder="Acme Automations"
+          />
+        </Field>
 
-          {error && (
-            <p className="flex items-start gap-1.5 text-xs text-destructive">
-              <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" /> {error}
-            </p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <UserPlus />} Create account
-          </Button>
-
-          <p className="text-center text-xs text-muted-foreground">
-            Already have an account?{' '}
-            <Link href="/sign-in" className="text-primary underline-offset-2 hover:underline">
-              Sign in
-            </Link>
+        {error && (
+          <p className="flex items-start gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" /> {error}
           </p>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <UserPlus />} Create account
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Already have an account?{' '}
+        <Link href="/sign-in" className="text-primary underline-offset-2 hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
   );
 }
